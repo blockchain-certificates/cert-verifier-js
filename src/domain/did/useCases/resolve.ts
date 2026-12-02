@@ -22,7 +22,12 @@ export default async function resolve (didUri: string, didResolverUrl = DidResol
     const didDocument = await resolveDidKeyDocument(didUri);
     return didDocument;
   }
-  const universalResolverResponse: string = await request({ url: `${didResolverUrl}/${didUri}` });
+  // The resolver address is configuration, not data from a credential, so keep its scheme: a private resolver
+  // on plain http would otherwise be rewritten to https and become unreachable.
+  const universalResolverResponse: string = await request({
+    url: `${didResolverUrl}/${didUri}`,
+    forceHttp: didResolverUrl.startsWith('http://')
+  });
   const parsedUniversalResolverResponse: IUniversalResolverResponse = JSON.parse(universalResolverResponse);
   return parsedUniversalResolverResponse.didDocument;
 }

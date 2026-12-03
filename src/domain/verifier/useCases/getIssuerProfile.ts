@@ -5,6 +5,7 @@ import { getText } from '../../i18n/useCases';
 import type { Issuer } from '../../../models/Issuer';
 import domain from '../../../domain';
 import type { IDidDocument } from '../../../models/DidDocument';
+import resourceCache from '../../../helpers/resourceCache';
 
 // TODO: move these functions to url helper
 function isValidUrl (url: string): boolean {
@@ -101,14 +102,17 @@ export default async function getIssuerProfile (issuerAddress: Issuer | string):
     throw new VerifierError('getIssuerProfile', `${errorMessage} - ${getText('errors', 'issuerProfileNotSet')}`, ProblemDetailsType.MALFORMED_VALUE_ERROR);
   }
 
-  issuerProfile = JSON.parse(await request({ url: issuerAddress }).catch((error) => {
-    console.error(error);
-    throw new VerifierError('getIssuerProfile', errorMessage, ProblemDetailsType.PARSING_ERROR);
-  }));
+  const issuerProfileUrl = issuerAddress;
+  return await resourceCache.getOrFetch('issuerProfile', issuerProfileUrl, async () => {
+    const fetchedProfile: Issuer = JSON.parse(await request({ url: issuerProfileUrl }).catch((error) => {
+      console.error(error);
+      throw new VerifierError('getIssuerProfile', errorMessage, ProblemDetailsType.PARSING_ERROR);
+    }));
 
-  if (!isValidProfile(issuerProfile) && !isValidV1Profile(issuerProfile)) {
-    throw new VerifierError('getIssuerProfile', `${errorMessage} - ${getText('errors', 'issuerProfileInvalid')}`, ProblemDetailsType.MALFORMED_VALUE_ERROR);
-  }
+    if (!isValidProfile(fetchedProfile) && !isValidV1Profile(fetchedProfile)) {
+      throw new VerifierError('getIssuerProfile', `${errorMessage} - ${getText('errors', 'issuerProfileInvalid')}`, ProblemDetailsType.MALFORMED_VALUE_ERROR);
+    }
 
-  return issuerProfile;
+    return fetchedProfile;
+  });
 }

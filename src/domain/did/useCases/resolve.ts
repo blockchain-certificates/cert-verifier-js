@@ -3,6 +3,7 @@ import { request } from '@blockcerts/explorer-lookup';
 import DidResolver from '../valueObjects/didResolver';
 import { isDidKey } from '../../verifier/useCases/getIssuerProfile';
 import resolveDidKeyDocument from './resolveDidKeyDocument';
+import resourceCache from '../../../helpers/resourceCache';
 
 interface IUniversalResolverResponse {
   didResolutionMetadata?: any;
@@ -24,10 +25,12 @@ export default async function resolve (didUri: string, didResolverUrl = DidResol
   }
   // The resolver address is configuration, not data from a credential, so keep its scheme: a private resolver
   // on plain http would otherwise be rewritten to https and become unreachable.
-  const universalResolverResponse: string = await request({
-    url: `${didResolverUrl}/${didUri}`,
-    forceHttp: didResolverUrl.startsWith('http://')
+  return await resourceCache.getOrFetch('didDocument', `${didResolverUrl}/${didUri}`, async () => {
+    const universalResolverResponse: string = await request({
+      url: `${didResolverUrl}/${didUri}`,
+      forceHttp: didResolverUrl.startsWith('http://')
+    });
+    const parsedUniversalResolverResponse: IUniversalResolverResponse = JSON.parse(universalResolverResponse);
+    return parsedUniversalResolverResponse.didDocument;
   });
-  const parsedUniversalResolverResponse: IUniversalResolverResponse = JSON.parse(universalResolverResponse);
-  return parsedUniversalResolverResponse.didDocument;
 }

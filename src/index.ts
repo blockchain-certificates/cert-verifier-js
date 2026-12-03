@@ -18,3 +18,5 @@ export { isVerifiablePresentation } from './models/BlockcertsV3';
 export { CONTENT_MEDIA_TYPES } from './models/contentMediaTypes';
 export { ProblemDetailsType } from './models/ProblemDetails';
 export type { ProblemDetails } from './models/ProblemDetails';
+export { configureResourceCache, getResourceCacheStats } from './helpers/resourceCache';
+export type { ResourceCacheOptions, ResourceCacheStats, ResourceCacheCounters, ResourceKind } from './helpers/resourceCache';

@@ -5,6 +5,7 @@ import { ProblemDetailsType } from '../models/ProblemDetails';
 import { SUB_STEPS } from '../domain/verifier/entities/verificationSteps';
 import { getText } from '../domain/i18n/useCases';
 import type { VCCredentialSchema } from '../models/BlockcertsV3';
+import resourceCache from '../helpers/resourceCache';
 
 export default async function checkCredentialSchemaConformity (credentialSubject: any | any[], credentialSchema: VCCredentialSchema | VCCredentialSchema[]): Promise<void> {
   if (!Array.isArray(credentialSchema)) {
@@ -16,7 +17,7 @@ export default async function checkCredentialSchemaConformity (credentialSubject
   }
 
   for (const schemaInfo of credentialSchema) {
-    const rawSchema = await request({ url: schemaInfo.id });
+    const rawSchema = await resourceCache.getOrFetch('credentialSchema', schemaInfo.id, async () => await request({ url: schemaInfo.id }));
     let schema;
     try {
       schema = JSON.parse(rawSchema);

@@ -8,8 +8,10 @@ vi.mock('@blockcerts/explorer-lookup', async (importOriginal) => {
   return {
     ...explorerLookup,
     // replace some exports
-    request: async function ({ url }) {
+    request: async function (parameters) {
+      const { url } = parameters;
       spy(url); // passing url argument to spy for later comparison
+      requestSpy(parameters);
       if (url === `${universalResolverUrl}/${didUri}`) {
         return JSON.stringify({ didDocument: assertionIonDidDocument });
       }
@@ -22,10 +24,12 @@ vi.mock('@blockcerts/explorer-lookup', async (importOriginal) => {
 // vi.mock is hoisted so we need to declare those properties at the top level scope
 const didUri = 'did:ion:EiBwVs4miVMfBd6KbQlMtZ_7oIWaQGVWVsKir6PhRg4m9Q';
 const spy = vi.fn();
+const requestSpy = vi.fn();
 
 describe('domain did resolve test suite', function () {
   afterEach(function () {
     spy.mockClear();
+    requestSpy.mockClear();
     vi.restoreAllMocks();
   });
 
@@ -49,6 +53,24 @@ describe('domain did resolve test suite', function () {
         const customResolverUrl = 'https://resolver.blockcerts.org';
         await domain.did.resolve(didUri, customResolverUrl);
         expect(spy.mock.calls[0][0]).toBe(`${customResolverUrl}/${didUri}`);
+      });
+
+      // A resolver is operator configuration, often a private service on plain HTTP; request() otherwise
+      // rewrites http:// to https://, which makes such a resolver unreachable.
+      describe('and it uses plain http', function () {
+        it('should keep the http scheme', async function () {
+          const customResolverUrl = 'http://internal-resolver.example:8086/1.0/identifiers';
+          await domain.did.resolve(didUri, customResolverUrl);
+          expect(requestSpy.mock.calls[0][0]).toEqual({ url: `${customResolverUrl}/${didUri}`, forceHttp: true });
+        });
+      });
+
+      describe('and it uses https', function () {
+        it('should not force http', async function () {
+          const customResolverUrl = 'https://resolver.blockcerts.org';
+          await domain.did.resolve(didUri, customResolverUrl);
+          expect(requestSpy.mock.calls[0][0].forceHttp).toBeFalsy();
+        });
       });
     });
   });

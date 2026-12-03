@@ -1,5 +1,5 @@
 import { validator } from '@exodus/schemasafe';
-import { request } from '@blockcerts/explorer-lookup';
+import request from '../helpers/request';
 import { VerifierError } from '../models';
 import { ProblemDetailsType } from '../models/ProblemDetails';
 import { SUB_STEPS } from '../domain/verifier/entities/verificationSteps';
@@ -16,7 +16,7 @@ export default async function checkCredentialSchemaConformity (credentialSubject
   }
 
   for (const schemaInfo of credentialSchema) {
-    const rawSchema = await request({ url: schemaInfo.id });
+    const rawSchema = await request({ url: schemaInfo.id }, { resource: 'credentialSchema' });
     let schema;
     try {
       schema = JSON.parse(rawSchema);

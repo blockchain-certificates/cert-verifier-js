@@ -1,5 +1,5 @@
 import type { IDidDocument } from '../../../models/DidDocument';
-import { request } from '@blockcerts/explorer-lookup';
+import request from '../../../helpers/request';
 import DidResolver from '../valueObjects/didResolver';
 import { isDidKey } from '../../verifier/useCases/getIssuerProfile';
 import resolveDidKeyDocument from './resolveDidKeyDocument';
@@ -27,7 +27,7 @@ export default async function resolve (didUri: string, didResolverUrl = DidResol
   const universalResolverResponse: string = await request({
     url: `${didResolverUrl}/${didUri}`,
     forceHttp: didResolverUrl.startsWith('http://')
-  });
+  }, { resource: 'didDocument' });
   const parsedUniversalResolverResponse: IUniversalResolverResponse = JSON.parse(universalResolverResponse);
   return parsedUniversalResolverResponse.didDocument;
 }

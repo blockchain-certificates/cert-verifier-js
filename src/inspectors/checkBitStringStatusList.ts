@@ -1,4 +1,4 @@
-import { request } from '@blockcerts/explorer-lookup';
+import request from '../helpers/request';
 import { VerifierError } from '../models';
 import { ProblemDetailsType } from '../models/ProblemDetails';
 import { SUB_STEPS } from '../domain/verifier/entities/verificationSteps';
@@ -98,7 +98,7 @@ async function getCachedStatusListCredentialFromHttp (statusListCredentialCacheU
   try {
     response = await request({
       url: buildCacheReadUrl(statusListCredentialCacheUrl, statusListUrl)
-    });
+    }, { resource: 'statusListCache' });
   } catch (e) {
     // an unreachable cache service should not block verification, fall back to fetching the document
     console.error(e);
@@ -127,7 +127,7 @@ async function cacheStatusListCredentialToHttp (statusListCredentialCacheUrl: st
       url: statusListCredentialCacheUrl,
       method: 'POST',
       body: JSON.stringify({ url: statusListUrl, credential, cachedAt: Date.now() })
-    });
+    }, { resource: 'statusListCache' });
   } catch (e) {
     console.error(e);
   }
@@ -270,7 +270,7 @@ async function getRevocationCredential (statusListUrl: string, statusListCredent
 
   const statusList = await request({
     url: statusListUrl
-  }).catch(e => {
+  }, { resource: 'statusList' }).catch(e => {
     console.error(e);
     throw new VerifierError(SUB_STEPS.checkRevokedStatus, `${domain.i18n.getText('revocation', 'noRevocationStatusList2021Found')} ${statusListUrl}.`, ProblemDetailsType.STATUS_RETRIEVAL_ERROR);
   });

@@ -12,6 +12,7 @@ import BlockcertsBitstringStatusList from '../../fixtures/blockcerts-bitstring-s
 import StatusList2021Revoked from '../../fixtures/v3/cert-rl-status-list-2021-revoked.json';
 import StatusList2021Suspended from '../../fixtures/v3/cert-rl-status-list-2021-suspended.json';
 import StatusList2021 from '../../fixtures/v3/cert-rl-status-list-2021.json';
+import { setRequestHandler } from '../../../src/helpers/request';
 
 vi.mock('@blockcerts/explorer-lookup', async (importOriginal) => {
   const explorerLookup = await importOriginal();
@@ -343,6 +344,22 @@ describe('checkBitStringStatusList inspector test suite', function () {
         expect(payload.url).toBe(withTtlListUrl);
         expect(payload.credential.credentialSubject.ttl).toBe(60000);
         expect(typeof payload.cachedAt).toBe('number');
+      });
+
+      it('should report each fetch to a request handler as a status list or status list cache request', async function () {
+        const seen: string[] = [];
+        setRequestHandler(async (parameters, context, next) => {
+          seen.push(`${context.resource} ${parameters.method ?? 'GET'}`);
+          return await next(parameters);
+        });
+
+        try {
+          await checkBitStringStatusList(cacheableEntry, { statusListCredentialCacheUrl: cacheServiceUrl });
+        } finally {
+          setRequestHandler(undefined);
+        }
+
+        expect(seen).toEqual(['statusListCache GET', 'statusList GET', 'statusListCache POST']);
       });
 
       it('should serve subsequent calls within the ttl window from the cache without refetching', async function () {

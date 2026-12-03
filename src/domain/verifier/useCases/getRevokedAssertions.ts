@@ -1,4 +1,4 @@
-import { request } from '@blockcerts/explorer-lookup';
+import request from '../../../helpers/request';
 import { VerifierError } from '../../../models';
 import { ProblemDetailsType } from '../../../models/ProblemDetails';
 import { SUB_STEPS } from '../entities/verificationSteps';
@@ -20,7 +20,7 @@ export default async function getRevokedAssertions (revocationListUrl: string, a
   }
 
   try {
-    const response: any = await request({ url: revocationListUrl });
+    const response: any = await request({ url: revocationListUrl }, { resource: 'revocationList' });
     const issuerRevocationJson: RevocationList = JSON.parse(response);
     return issuerRevocationJson.revokedAssertions ?? [];
   } catch (e) {

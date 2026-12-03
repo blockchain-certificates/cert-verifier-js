@@ -18,3 +18,5 @@ export { isVerifiablePresentation } from './models/BlockcertsV3';
 export { CONTENT_MEDIA_TYPES } from './models/contentMediaTypes';
 export { ProblemDetailsType } from './models/ProblemDetails';
 export type { ProblemDetails } from './models/ProblemDetails';
+export { setRequestHandler } from './helpers/request';
+export type { RequestHandler, RequestContext, RequestResource } from './helpers/request';

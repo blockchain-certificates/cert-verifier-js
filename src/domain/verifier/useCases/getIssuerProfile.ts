@@ -1,4 +1,4 @@
-import { request } from '@blockcerts/explorer-lookup';
+import request from '../../../helpers/request';
 import { VerifierError } from '../../../models';
 import { ProblemDetailsType } from '../../../models/ProblemDetails';
 import { getText } from '../../i18n/useCases';
@@ -101,7 +101,7 @@ export default async function getIssuerProfile (issuerAddress: Issuer | string):
     throw new VerifierError('getIssuerProfile', `${errorMessage} - ${getText('errors', 'issuerProfileNotSet')}`, ProblemDetailsType.MALFORMED_VALUE_ERROR);
   }
 
-  issuerProfile = JSON.parse(await request({ url: issuerAddress }).catch((error) => {
+  issuerProfile = JSON.parse(await request({ url: issuerAddress }, { resource: 'issuerProfile' }).catch((error) => {
     console.error(error);
     throw new VerifierError('getIssuerProfile', errorMessage, ProblemDetailsType.PARSING_ERROR);
   }));

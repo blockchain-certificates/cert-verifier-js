@@ -345,6 +345,25 @@ If the cache backend (HTTP response body, or filesystem cache file content) is p
 
 The thrown error message includes the cache location to help diagnose the issue. For HTTP cache URLs, the query string and fragment are stripped before being included in the error message (only the origin and path are kept), since an auth token may be embedded there per the guidance above — this prevents secrets from leaking into thrown errors or downstream logs. Filesystem paths are included as-is.
 
+## setRequestHandler
+The library fetches issuer profiles, DID documents, credential schemas, revocation lists and status lists while verifying. `setRequestHandler` routes those fetches through your own function, for example to log, cache or reroute them:
+
+```javascript
+import { setRequestHandler } from '@blockcerts/cert-verifier-js';
+
+setRequestHandler(async (parameters, context, next) => {
+  // parameters: { url, method?, body?, forceHttp? }
+  // context.resource: 'issuerProfile' | 'didDocument' | 'credentialSchema' | 'revocationList' | 'statusList' | 'statusListCache'
+  return await next(parameters); // the library's default request
+});
+
+setRequestHandler(undefined); // back to the default request
+```
+
+- The handler applies process-wide, to every `Certificate`, like `didResolverUrl`.
+- It must resolve with the response body as a string, like the default request, or reject to signal a failure.
+- Blockchain explorer lookups are not routed through it; use `explorerAPIs` for those.
+
 ## Contribute
 
 ### Run the tests

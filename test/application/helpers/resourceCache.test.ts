@@ -107,6 +107,20 @@ describe('resourceCache helper', function () {
       expect(resourceCache.stats().size).toBe(1);
     });
 
+    it('should return but not cache a fetch that finishes after the cache was turned off', async function () {
+      resourceCache.configure({ enabled: true });
+      let resolveFetch: (value: unknown) => void;
+      const fetcher = vi.fn(async () => await new Promise((resolve) => { resolveFetch = resolve; }));
+
+      const pending = resourceCache.getOrFetch('issuerProfile', 'https://issuer.example/profile.json', fetcher);
+      resourceCache.configure({ enabled: false });
+      resolveFetch({ id: 'profile' });
+
+      expect(await pending).toEqual({ id: 'profile' });
+      expect(resourceCache.stats().size).toBe(0);
+      expect(resourceCache.stats().counters.issuerProfile.fill).toBe(0);
+    });
+
     it('should not cache a failed fetch', async function () {
       resourceCache.configure({ enabled: true });
       const fetcher = vi.fn()

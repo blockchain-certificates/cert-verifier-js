@@ -90,6 +90,23 @@ describe('resourceCache helper', function () {
       expect(resourceCache.stats().counters.didDocument).toEqual({ hit: 1, miss: 1, fill: 1, evict: 0, error: 0 });
     });
 
+    it('should keep sharing an in-flight fetch even when the cache is full', async function () {
+      resourceCache.configure({ enabled: true, maxEntries: 1 });
+      const resolvers: Array<{ id: string, resolve: (value: unknown) => void }> = [];
+      const fetcher = vi.fn(async (id: string) => await new Promise((resolve) => { resolvers.push({ id, resolve }); }));
+
+      const firstA = resourceCache.getOrFetch('didDocument', 'did:example:a', async () => await fetcher('a'));
+      const b = resourceCache.getOrFetch('didDocument', 'did:example:b', async () => await fetcher('b'));
+      const secondA = resourceCache.getOrFetch('didDocument', 'did:example:a', async () => await fetcher('a'));
+      for (const { id, resolve } of resolvers) {
+        resolve({ id: `did:example:${id}` });
+      }
+      await Promise.all([firstA, b, secondA]);
+
+      expect(fetcher.mock.calls.map(([id]) => id)).toEqual(['a', 'b']);
+      expect(resourceCache.stats().size).toBe(1);
+    });
+
     it('should not cache a failed fetch', async function () {
       resourceCache.configure({ enabled: true });
       const fetcher = vi.fn()

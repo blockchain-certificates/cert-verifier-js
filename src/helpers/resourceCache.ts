@@ -26,8 +26,7 @@ export interface ResourceCacheStats {
 
 interface CacheEntry {
   kind: ResourceKind;
-  value?: unknown;
-  pending?: Promise<unknown>;
+  value: unknown;
   expiresAt: number;
 }
 
@@ -52,6 +51,8 @@ class ResourceCache {
   private ttlSeconds = DEFAULT_TTL_SECONDS;
   private maxEntries = DEFAULT_MAX_ENTRIES;
   private readonly entries = new Map<string, CacheEntry>();
+  // In-flight fetches are kept apart from the bounded entries, so eviction never drops one that others are waiting on.
+  private readonly inflight = new Map<string, Promise<unknown>>();
   private counters = emptyCounters();
 
   configure (options: ResourceCacheOptions): void {
@@ -67,6 +68,7 @@ class ResourceCache {
 
     if (!this.enabled) {
       this.entries.clear();
+      this.inflight.clear();
     }
     this.evictOverflow();
   }
@@ -78,42 +80,43 @@ class ResourceCache {
 
     const cacheKey = `${kind}|${key}`;
     const cached = this.entries.get(cacheKey);
-    if (cached && (cached.pending || cached.expiresAt > Date.now())) {
+    if (cached && cached.expiresAt > Date.now()) {
       this.counters[kind].hit++;
       this.entries.delete(cacheKey);
       this.entries.set(cacheKey, cached);
-      const value = cached.pending ? await cached.pending : cached.value;
-      return structuredClone(value) as T;
+      return structuredClone(cached.value) as T;
     }
-
     if (cached) {
       this.entries.delete(cacheKey);
+    }
+
+    const inflight = this.inflight.get(cacheKey);
+    if (inflight) {
+      this.counters[kind].hit++;
+      return structuredClone(await inflight) as T;
     }
     this.counters[kind].miss++;
 
     // Concurrent requests for the same resource wait on this one fetch.
-    const pendingEntry: CacheEntry = { kind, pending: fetcher(), expiresAt: Infinity };
-    this.entries.set(cacheKey, pendingEntry);
-    this.evictOverflow();
+    const pending = fetcher();
+    this.inflight.set(cacheKey, pending);
 
     let value: T;
     try {
-      value = await pendingEntry.pending as T;
+      value = await pending;
     } catch (e) {
-      if (this.entries.get(cacheKey) === pendingEntry) {
-        this.entries.delete(cacheKey);
-      }
       this.counters[kind].error++;
       throw e;
+    } finally {
+      if (this.inflight.get(cacheKey) === pending) {
+        this.inflight.delete(cacheKey);
+      }
     }
 
-    if (this.entries.get(cacheKey) === pendingEntry) {
-      if (value == null) {
-        this.entries.delete(cacheKey);
-      } else {
-        this.entries.set(cacheKey, { kind, value, expiresAt: Date.now() + this.ttlSeconds * 1000 });
-        this.counters[kind].fill++;
-      }
+    if (this.enabled && value != null) {
+      this.entries.set(cacheKey, { kind, value, expiresAt: Date.now() + this.ttlSeconds * 1000 });
+      this.counters[kind].fill++;
+      this.evictOverflow();
     }
 
     return structuredClone(value);
@@ -134,6 +137,7 @@ class ResourceCache {
     this.ttlSeconds = DEFAULT_TTL_SECONDS;
     this.maxEntries = DEFAULT_MAX_ENTRIES;
     this.entries.clear();
+    this.inflight.clear();
     this.counters = emptyCounters();
   }
 

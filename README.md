@@ -360,7 +360,7 @@ getResourceCacheStats();
 
 - Off by default. It applies process-wide, to every `Certificate`, like `didResolverUrl`.
 - Entries expire after `ttlSeconds` (default 300). The least recently used entry is evicted beyond `maxEntries` (default 1000).
-- Concurrent requests for the same resource share one fetch. Failed fetches, invalid issuer profiles and empty results are not cached.
+- Concurrent requests for the same resource share one fetch, even when the cache is full. Failed fetches, invalid issuer profiles, schemas that can't be parsed and empty results are not cached.
 - Callers get copies, so changing a returned object does not change the cache.
 - Revocation lists and status lists are never cached here, so status changes apply immediately. See `statusListCredentialCacheUrl` for status list caching.
 - `configureResourceCache({ enabled: false })` turns it off and empties it.

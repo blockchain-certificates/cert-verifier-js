@@ -62,6 +62,18 @@ describe('resource cache in verification', function () {
 
       expect(request).toHaveBeenCalledTimes(1);
     });
+
+    it('should not cache a credential schema that could not be parsed', async function () {
+      configureResourceCache({ enabled: true });
+      request.mockResolvedValueOnce('').mockResolvedValueOnce(JSON.stringify({ type: 'object' }));
+      const schema = { id: 'https://schema.example.org/schema.json', type: 'JsonSchema' };
+
+      await expect(checkCredentialSchemaConformity({ name: 'subject' }, schema)).rejects.toThrow('could not be parsed');
+      await checkCredentialSchemaConformity({ name: 'subject' }, schema);
+
+      expect(request).toHaveBeenCalledTimes(2);
+      expect(getResourceCacheStats().counters.credentialSchema).toMatchObject({ error: 1, fill: 1 });
+    });
   });
 
   describe('given the cache is not enabled', function () {

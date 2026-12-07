@@ -16,8 +16,8 @@ export interface RequestContext {
 export type RequestHandler = (
   parameters: IRequestParameters,
   context: RequestContext,
-  next: (parameters: IRequestParameters) => Promise<any>
-) => Promise<any>;
+  next: (parameters: IRequestParameters) => Promise<string>
+) => Promise<string>;
 
 let requestHandler: RequestHandler | undefined;
 

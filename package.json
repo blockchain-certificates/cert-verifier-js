@@ -13,11 +13,12 @@
   "scripts": {
     "dts:bundle": "dts-bundle-generator -o ./dist/index.d.ts --project tsconfig.json --no-banner --export-referenced-types src/index.ts",
     "test": "vitest run",
-    "test:build": "npm run test:manual:node:server& npm run test:build:esm && npm run test:build:cjs && npm run test:build:node && npm run test:build:iife && kill -9 $(lsof -t -i:4000)",
+    "test:build": "npm run test:manual:node:server& npm run test:build:esm && npm run test:build:cjs && npm run test:build:node && npm run test:build:iife && npm run test:build:types && kill -9 $(lsof -t -i:4000)",
     "test:build:node": "vitest run --dir test/build -c test/build/vitest.config.build.node.ts --silent",
     "test:build:cjs": "vitest run --dir test/build -c test/build/vitest.config.build.cjs.ts --silent",
     "test:build:esm": "vitest run --dir test/build -c test/build/vitest.config.build.esm.ts",
     "test:build:iife": "vitest run --dir test/build -c test/build/vitest.config.build.iife.ts",
+    "test:build:types": "vitest run --dir test/build -c test/build/vitest.config.build.types.ts",
     "test:manual:browser": "rollup -c test/manual-testing/browser/rollup.config.mjs",
     "test:manual:node:server": "node test/manual-testing/node/server.js",
     "test:manual:node:server:watch": "node --watch test/manual-testing/node/server.js",

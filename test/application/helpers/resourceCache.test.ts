@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import resourceCache from '../../../src/helpers/resourceCache';
+import { clearResourceCache } from '../../../src';
 
 describe('resourceCache helper', function () {
   afterEach(function () {
@@ -175,6 +176,76 @@ describe('resourceCache helper', function () {
       resourceCache.configure({ ttlSeconds: -1, maxEntries: 0 });
 
       expect(resourceCache.stats()).toMatchObject({ enabled: true, ttlSeconds: 120, maxEntries: 50 });
+    });
+  });
+  describe('clearResourceCache', function () {
+    async function fill (kind: 'issuerProfile' | 'didDocument' | 'credentialSchema', key: string): Promise<void> {
+      await resourceCache.getOrFetch(kind, key, async () => ({ key }));
+    }
+
+    it('should drop every cached entry by default', async function () {
+      resourceCache.configure({ enabled: true });
+      await fill('issuerProfile', 'https://issuer.example/profile.json');
+      await fill('credentialSchema', 'https://schema.example/schema.json');
+
+      clearResourceCache();
+
+      expect(resourceCache.stats().size).toBe(0);
+    });
+
+    it('should drop only the entries of the given kind', async function () {
+      resourceCache.configure({ enabled: true });
+      await fill('issuerProfile', 'https://issuer.example/profile.json');
+      await fill('credentialSchema', 'https://schema.example/schema.json');
+
+      clearResourceCache({ kind: 'issuerProfile' });
+
+      const fetcher = vi.fn(async () => ({ id: 'fresh' }));
+      await resourceCache.getOrFetch('issuerProfile', 'https://issuer.example/profile.json', fetcher);
+      await resourceCache.getOrFetch('credentialSchema', 'https://schema.example/schema.json', fetcher);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+
+    it('should drop only the given entry', async function () {
+      resourceCache.configure({ enabled: true });
+      await fill('issuerProfile', 'https://issuer.example/a.json');
+      await fill('issuerProfile', 'https://issuer.example/b.json');
+
+      clearResourceCache({ kind: 'issuerProfile', key: 'https://issuer.example/a.json' });
+
+      const fetcher = vi.fn(async () => ({ id: 'fresh' }));
+      await resourceCache.getOrFetch('issuerProfile', 'https://issuer.example/a.json', fetcher);
+      await resourceCache.getOrFetch('issuerProfile', 'https://issuer.example/b.json', fetcher);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+
+    it('should drop a DID document for every resolver, given the DID', async function () {
+      resourceCache.configure({ enabled: true });
+      await fill('didDocument', 'https://resolver-1.example/1.0/identifiers/did:example:123');
+      await fill('didDocument', 'https://resolver-2.example/did:example:123');
+      await fill('didDocument', 'https://resolver-1.example/1.0/identifiers/did:example:456');
+
+      clearResourceCache({ kind: 'didDocument', key: 'did:example:123' });
+
+      expect(resourceCache.stats().size).toBe(1);
+    });
+
+    it('should not let a fetch that started before the clear put its result back', async function () {
+      resourceCache.configure({ enabled: true });
+      const resolvers: Array<(value: unknown) => void> = [];
+      const fetcher = vi.fn(async () => await new Promise((resolve) => { resolvers.push(resolve); }));
+
+      const stale = resourceCache.getOrFetch('issuerProfile', 'https://issuer.example/profile.json', fetcher);
+      clearResourceCache();
+      const fresh = resourceCache.getOrFetch('issuerProfile', 'https://issuer.example/profile.json', fetcher);
+      resolvers[0]({ id: 'stale' });
+      resolvers[1]({ id: 'fresh' });
+
+      expect(await stale).toEqual({ id: 'stale' });
+      expect(await fresh).toEqual({ id: 'fresh' });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      const cached = await resourceCache.getOrFetch('issuerProfile', 'https://issuer.example/profile.json', fetcher);
+      expect(cached).toEqual({ id: 'fresh' });
     });
   });
 });

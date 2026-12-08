@@ -8,6 +8,12 @@ export interface ResourceCacheOptions {
   maxEntries?: number;
 }
 
+export interface ResourceCacheFilter {
+  kind?: ResourceKind;
+  // An issuer profile or credential schema URL, or a DID for DID documents (cleared for every resolver).
+  key?: string;
+}
+
 export interface ResourceCacheCounters {
   hit: number;
   miss: number;
@@ -42,6 +48,20 @@ function emptyCounters (): Record<ResourceKind, ResourceCacheCounters> {
 
 function isPositiveInteger (value: unknown): value is number {
   return Number.isInteger(value) && (value as number) > 0;
+}
+
+function matches (cacheKey: string, { kind, key }: ResourceCacheFilter): boolean {
+  const separator = cacheKey.indexOf('|');
+  const entryKind = cacheKey.slice(0, separator);
+  const entryKey = cacheKey.slice(separator + 1);
+  if (kind && entryKind !== kind) {
+    return false;
+  }
+  if (key === undefined) {
+    return true;
+  }
+  // DID documents are cached per resolver (`${resolverUrl}/${did}`), so match on the DID itself.
+  return entryKey === key || (entryKind === 'didDocument' && entryKey.endsWith(`/${key}`));
 }
 
 // In-memory, process-wide cache for resources that rarely change during verification.
@@ -102,24 +122,37 @@ class ResourceCache {
     this.inflight.set(cacheKey, pending);
 
     let value: T;
+    let stillCurrent: boolean;
     try {
       value = await pending;
     } catch (e) {
       this.counters[kind].error++;
       throw e;
     } finally {
-      if (this.inflight.get(cacheKey) === pending) {
+      // A clear, or turning the cache off, during the fetch untracks it; its result must not be stored then.
+      stillCurrent = this.inflight.get(cacheKey) === pending;
+      if (stillCurrent) {
         this.inflight.delete(cacheKey);
       }
     }
 
-    if (this.enabled && value != null) {
+    if (stillCurrent && this.enabled && value != null) {
       this.entries.set(cacheKey, { kind, value, expiresAt: Date.now() + this.ttlSeconds * 1000 });
       this.counters[kind].fill++;
       this.evictOverflow();
     }
 
     return structuredClone(value);
+  }
+
+  clear (filter: ResourceCacheFilter = {}): void {
+    for (const store of [this.entries, this.inflight] as Array<Map<string, unknown>>) {
+      for (const cacheKey of [...store.keys()]) {
+        if (matches(cacheKey, filter)) {
+          store.delete(cacheKey);
+        }
+      }
+    }
   }
 
   stats (): ResourceCacheStats {
@@ -154,6 +187,10 @@ const resourceCache = new ResourceCache();
 
 export function configureResourceCache (options: ResourceCacheOptions): void {
   resourceCache.configure(options);
+}
+
+export function clearResourceCache (filter?: ResourceCacheFilter): void {
+  resourceCache.clear(filter);
 }
 
 export function getResourceCacheStats (): ResourceCacheStats {

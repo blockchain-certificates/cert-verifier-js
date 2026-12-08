@@ -159,6 +159,19 @@ describe('checkRelatedResourcesIntegrity test suite', function () {
       .rejects.toThrow(/digestMultibase mismatch/);
   });
 
+  it('does not skip explicitly supplied empty digests', async function () {
+    for (const resource of [
+      { id: url, digestSRI: '' },
+      { id: url, digestMultibase: '' },
+      { id: url, digestMultibase: [] },
+      { id: url, digestMultibase: [''] },
+      { id: url, digestSRI: `sha256-${toBase64(sha256(content))}`, digestMultibase: [] }
+    ]) {
+      await expect(checkRelatedResourcesIntegrity(resource)).rejects.toThrow(/is empty or malformed/);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('does not fetch resources without a digest', async function () {
     await checkRelatedResourcesIntegrity([{ id: url }]);
     expect(fetch).not.toHaveBeenCalled();

@@ -137,23 +137,35 @@ async function fetchResource (resourceId: string): Promise<Uint8Array> {
   }
 }
 
+// a digest property that is explicitly supplied, even if empty, must be verified rather than ignored
+function hasDigest (resource: VCRelatedResource): boolean {
+  return resource?.digestSRI != null || resource?.digestMultibase != null;
+}
+
+function getDigestList (resourceId: string, property: string, value: unknown): string[] {
+  const digests = Array.isArray(value) ? value : [value];
+  if (digests.length === 0 || digests.some(digest => typeof digest !== 'string' || digest.trim() === '')) {
+    fail(resourceId, `${property} is empty or malformed`);
+  }
+  return digests as string[];
+}
+
 export default async function checkRelatedResourcesIntegrity (relatedResource: VCRelatedResource | VCRelatedResource[]): Promise<void> {
   const resources = Array.isArray(relatedResource) ? relatedResource : [relatedResource];
 
   for (const resource of resources) {
-    if (!resource?.digestSRI && !resource?.digestMultibase) {
+    if (!hasDigest(resource)) {
       continue;
     }
 
+    const sriDigests = resource.digestSRI != null ? getDigestList(resource.id, 'digestSRI', resource.digestSRI) : [];
+    const multibaseDigests = resource.digestMultibase != null
+      ? getDigestList(resource.id, 'digestMultibase', resource.digestMultibase)
+      : [];
+
     const content = await fetchResource(resource.id);
 
-    if (resource.digestSRI) {
-      verifyDigestSRI(resource.id, resource.digestSRI, content);
-    }
-
-    if (resource.digestMultibase) {
-      const digests = Array.isArray(resource.digestMultibase) ? resource.digestMultibase : [resource.digestMultibase];
-      digests.forEach(digest => { verifyDigestMultibase(resource.id, digest, content); });
-    }
+    sriDigests.forEach(digest => { verifyDigestSRI(resource.id, digest, content); });
+    multibaseDigests.forEach(digest => { verifyDigestMultibase(resource.id, digest, content); });
   }
 }

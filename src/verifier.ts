@@ -469,7 +469,7 @@ export default class Verifier {
 
   private hasRelatedResourceDigests (): boolean {
     return isVCV2(this.documentToVerify['@context']) &&
-      this.getRelatedResources().some(resource => !!(resource?.digestSRI || resource?.digestMultibase));
+      this.getRelatedResources().some(resource => resource?.digestSRI != null || resource?.digestMultibase != null);
   }
 
   private async checkRelatedResourcesIntegrity (): Promise<void> {

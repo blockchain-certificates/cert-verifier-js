@@ -54,6 +54,8 @@ describe('Verifier checkRelatedResourcesIntegrity method test suite', function (
     });
 
     it('is true for a single object or an array with a digest', function () {
+      expect(getVerifier({ id: 'https://example.com/a', digestSRI: '' }).hasRelatedResourceDigests()).toBe(true);
+      expect(getVerifier({ id: 'https://example.com/a', digestMultibase: [] }).hasRelatedResourceDigests()).toBe(true);
       expect(getVerifier({ id: 'https://example.com/a', digestSRI: validDigestSRI }).hasRelatedResourceDigests()).toBe(true);
       expect(getVerifier([{ id: 'https://example.com/a', digestMultibase: 'uEiA' }]).hasRelatedResourceDigests()).toBe(true);
     });

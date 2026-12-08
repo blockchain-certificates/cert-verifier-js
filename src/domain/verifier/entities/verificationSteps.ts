@@ -22,7 +22,8 @@ export enum SUB_STEPS {
   verifyIssuerProfile = 'verifyIssuerProfile',
   ensureValidityPeriodStarted = 'ensureValidityPeriodStarted',
   checkCredentialSchemaConformity = 'checkCredentialSchemaConformity',
-  validateDateFormat = 'validateDateFormat'
+  validateDateFormat = 'validateDateFormat',
+  checkRelatedResourcesIntegrity = 'checkRelatedResourcesIntegrity'
 }
 
 export type TVerificationStepsList = {
@@ -33,7 +34,8 @@ export const verificationMap = {
   [VerificationSteps.formatValidation]: [
     SUB_STEPS.checkImagesIntegrity,
     SUB_STEPS.checkCredentialSchemaConformity,
-    SUB_STEPS.validateDateFormat
+    SUB_STEPS.validateDateFormat,
+    SUB_STEPS.checkRelatedResourcesIntegrity
   ],
   [VerificationSteps.proofVerification]: [],
   [VerificationSteps.identityVerification]: [

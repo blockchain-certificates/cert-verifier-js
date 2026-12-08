@@ -53,6 +53,7 @@ export interface VerifiableCredential {
   type: string[];
   credentialStatus?: VCCredentialStatus | VCCredentialStatus[];
   credentialSchema?: VCCredentialSchema | VCCredentialSchema[];
+  relatedResource?: VCRelatedResource | VCRelatedResource[];
   issuer: string | Issuer;
   credentialSubject?: any | any[];
   expirationDate?: string;
@@ -85,6 +86,13 @@ export interface VCCredentialStatus {
   statusPurpose: string;
   statusListIndex: string;
   statusListCredential: string;
+}
+
+export interface VCRelatedResource {
+  id: string;
+  mediaType?: string;
+  digestSRI?: string;
+  digestMultibase?: string | string[];
 }
 
 export interface VCCredentialSchema {

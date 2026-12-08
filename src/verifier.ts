@@ -10,7 +10,7 @@ import type { ExplorerAPI, TransactionData } from '@blockcerts/explorer-lookup';
 import type { HashlinkVerifier } from '@blockcerts/hashlink-verifier';
 import type { Blockcerts } from './models/Blockcerts';
 import type { Issuer } from './models/Issuer';
-import type { BlockcertsV3, VCProof } from './models/BlockcertsV3';
+import type { BlockcertsV3, VCProof, VCRelatedResource } from './models/BlockcertsV3';
 import type { IVerificationMapItem, IVerificationMapItemSuite } from './models/VerificationMap';
 import type { Suite, SuiteAPI } from './models/Suite';
 import type VerificationSubstep from './domain/verifier/valueObjects/VerificationSubstep';
@@ -308,6 +308,7 @@ export default class Verifier {
       hasHashlinks: this.hashlinkVerifier?.hasHashlinksToVerify() ?? false,
       hasValidFrom: !!this.validFrom,
       hasCredentialSchema: !!(this.documentToVerify as BlockcertsV3).credentialSchema,
+      hasRelatedResourceDigests: this.hasRelatedResourceDigests(),
       isVCV2: isVCV2(this.documentToVerify['@context']),
       isVerifiablePresentation: isVerifiablePresentation(this.documentToVerify as BlockcertsV3),
       isIssuerProfileSigned: !!this.issuer.proof
@@ -454,6 +455,29 @@ export default class Verifier {
           (this.documentToVerify as BlockcertsV3).credentialSubject,
           (this.documentToVerify as BlockcertsV3).credentialSchema
         );
+      }
+    );
+  }
+
+  private getRelatedResources (): VCRelatedResource[] {
+    const relatedResource = (this.documentToVerify as BlockcertsV3).relatedResource;
+    if (!relatedResource) {
+      return [];
+    }
+    return Array.isArray(relatedResource) ? relatedResource : [relatedResource];
+  }
+
+  private hasRelatedResourceDigests (): boolean {
+    return isVCV2(this.documentToVerify['@context']) &&
+      this.getRelatedResources().some(resource => resource?.digestSRI != null || resource?.digestMultibase != null);
+  }
+
+  private async checkRelatedResourcesIntegrity (): Promise<void> {
+    const { default: checkRelatedResourcesIntegrity } = await import('./inspectors/checkRelatedResourcesIntegrity');
+    await this.executeStep(
+      SUB_STEPS.checkRelatedResourcesIntegrity,
+      async () => {
+        await checkRelatedResourcesIntegrity(this.getRelatedResources());
       }
     );
   }

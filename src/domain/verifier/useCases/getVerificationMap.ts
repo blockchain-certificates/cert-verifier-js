@@ -13,6 +13,7 @@ export interface VerificationMapFilters {
   hasHashlinks?: boolean;
   hasValidFrom?: boolean;
   hasCredentialSchema?: boolean;
+  hasRelatedResourceDigests?: boolean;
   isVCV2?: boolean;
   isVerifiablePresentation?: boolean;
   isIssuerProfileSigned?: boolean;
@@ -22,6 +23,7 @@ export function getVerificationStepsForCurrentCase ({
   hasHashlinks = false,
   hasValidFrom = false,
   hasCredentialSchema = false,
+  hasRelatedResourceDigests = false,
   isVCV2 = false,
   isVerifiablePresentation = false,
   isIssuerProfileSigned = false
@@ -42,6 +44,10 @@ export function getVerificationStepsForCurrentCase ({
 
   if (!hasCredentialSchema) {
     removeEntry(baseMap[VerificationSteps.formatValidation], SUB_STEPS.checkCredentialSchemaConformity);
+  }
+
+  if (!hasRelatedResourceDigests) {
+    removeEntry(baseMap[VerificationSteps.formatValidation], SUB_STEPS.checkRelatedResourcesIntegrity);
   }
 
   if (!isVCV2) {

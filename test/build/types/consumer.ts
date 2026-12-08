@@ -54,9 +54,11 @@ import type {
   isVerifiablePresentation,
   retrieveBlockcertsVersion,
   ResourceCacheCounters,
+  ResourceCacheFilter,
   ResourceCacheOptions,
   ResourceCacheStats,
   ResourceKind,
+  clearResourceCache,
   configureResourceCache,
   getResourceCacheStats
 } from '../../../dist/index';

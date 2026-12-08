@@ -365,6 +365,19 @@ getResourceCacheStats();
 - Revocation lists and status lists are never cached here, so status changes apply immediately. See `statusListCredentialCacheUrl` for status list caching.
 - `configureResourceCache({ enabled: false })` turns it off and empties it.
 
+To drop entries before they expire, for example after an issuer updates its profile:
+
+```javascript
+import { clearResourceCache } from '@blockcerts/cert-verifier-js';
+
+clearResourceCache(); // everything
+clearResourceCache({ kind: 'issuerProfile' }); // one kind
+clearResourceCache({ kind: 'issuerProfile', key: 'https://issuer.example.org/profile.json' }); // one entry
+clearResourceCache({ kind: 'didDocument', key: 'did:example:123' }); // a DID document, for every resolver
+```
+
+A fetch already in progress when the cache is cleared still returns its result to its caller, but doesn't store it.
+
 ## Contribute
 
 ### Run the tests

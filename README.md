@@ -345,6 +345,26 @@ If the cache backend (HTTP response body, or filesystem cache file content) is p
 
 The thrown error message includes the cache location to help diagnose the issue. For HTTP cache URLs, the query string and fragment are stripped before being included in the error message (only the origin and path are kept), since an auth token may be embedded there per the guidance above — this prevents secrets from leaking into thrown errors or downstream logs. Filesystem paths are included as-is.
 
+## Resource cache
+Issuer profiles, DID documents and credential schemas rarely change, and a single verification can fetch the same issuer profile more than once. Long-running integrations (a verification server, for example) can turn on an in-memory cache for them:
+
+```javascript
+import { configureResourceCache, getResourceCacheStats } from '@blockcerts/cert-verifier-js';
+
+configureResourceCache({ enabled: true, ttlSeconds: 300, maxEntries: 1000 });
+
+getResourceCacheStats();
+// { enabled, ttlSeconds, maxEntries, size, counters: { issuerProfile, didDocument, credentialSchema } }
+// each counter: { hit, miss, fill, evict, error }, counted since the process started
+```
+
+- Off by default. It applies process-wide, to every `Certificate`, like `didResolverUrl`.
+- Entries expire after `ttlSeconds` (default 300). The least recently used entry is evicted beyond `maxEntries` (default 1000).
+- Concurrent requests for the same resource share one fetch, even when the cache is full. Failed fetches, invalid issuer profiles, schemas that can't be parsed and empty results are not cached.
+- Callers get copies, so changing a returned object does not change the cache.
+- Revocation lists and status lists are never cached here, so status changes apply immediately. See `statusListCredentialCacheUrl` for status list caching.
+- `configureResourceCache({ enabled: false })` turns it off and empties it.
+
 ## Contribute
 
 ### Run the tests

@@ -66,6 +66,11 @@ describe('checkRelatedResourcesIntegrity test suite', function () {
         .rejects.toThrow(/digestSRI mismatch/);
     });
 
+    it('rejects an undecodable digest as a mismatch', async function () {
+      await expect(checkRelatedResourcesIntegrity({ id: url, digestSRI: 'sha256-%%%' }))
+        .rejects.toThrow(/digestSRI mismatch/);
+    });
+
     it('rejects an unsupported algorithm', async function () {
       await expect(checkRelatedResourcesIntegrity({ id: url, digestSRI: 'md5-abcd' }))
         .rejects.toThrow(/unsupported or malformed digestSRI/);
@@ -87,6 +92,18 @@ describe('checkRelatedResourcesIntegrity test suite', function () {
       const digestMultibase = `u${toBase64Url(multihash(0x12, sha256(new Uint8Array([1]))))}`;
       await expect(checkRelatedResourcesIntegrity({ id: url, digestMultibase }))
         .rejects.toThrow(/digestMultibase mismatch/);
+    });
+
+    it('rejects an invalid base58 digest', async function () {
+      await expect(checkRelatedResourcesIntegrity({ id: url, digestMultibase: 'z0OIl' }))
+        .rejects.toThrow(/unsupported or malformed digestMultibase/);
+    });
+
+    it('rejects a multihash with an unknown function code or wrong length', async function () {
+      await expect(checkRelatedResourcesIntegrity({ id: url, digestMultibase: 'z11' }))
+        .rejects.toThrow(/unsupported or malformed multihash/);
+      await expect(checkRelatedResourcesIntegrity({ id: url, digestMultibase: `u${toBase64Url(Uint8Array.from([0x12, 0x20, 1, 2]))}` }))
+        .rejects.toThrow(/unsupported or malformed multihash/);
     });
 
     it('rejects an unsupported multibase encoding', async function () {
@@ -111,6 +128,12 @@ describe('checkRelatedResourcesIntegrity test suite', function () {
       digestSRI: `sha256-${toBase64(sha256(content))}`,
       digestMultibase: `u${toBase64Url(multihash(0x12, sha256(new Uint8Array([1]))))}`
     })).rejects.toThrow(/digestMultibase mismatch/);
+  });
+
+  it('fails when the resource is not retrievable over http(s)', async function () {
+    await expect(checkRelatedResourcesIntegrity({ id: 'ipfs://abc', digestSRI: `sha256-${toBase64(sha256(content))}` }))
+      .rejects.toThrow(/not retrievable over http/);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('fails when the resource cannot be retrieved', async function () {

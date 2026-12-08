@@ -56,7 +56,9 @@
       "validateDateFormatLabel": "Validate date format",
       "validateDateFormatLabelPending": "Validating date format",
       "verifyIssuerProfileLabel": "Verify issuer profile",
-      "verifyIssuerProfileLabelPending":"Verifying issuer profile"
+      "verifyIssuerProfileLabelPending":"Verifying issuer profile",
+      "checkRelatedResourcesIntegrityLabel": "Verify related resources integrity",
+      "checkRelatedResourcesIntegrityLabelPending": "Verifying related resources integrity"
     },
     "revocation": {
       "preReason": "Reason given:",
@@ -120,7 +122,8 @@
       "parseIssuerKeys": "Unable to parse JSON out of issuer identification data.",
       "checkImagesIntegrity": "Image integrity verification proved that the content was modified after issuance.",
       "ensureValidityPeriodStarted": "This certificate is not yet valid.",
-      "validateDateFormat":"The date format specified does not conform with the spec requirements (RFC3339). Property:"
+      "validateDateFormat":"The date format specified does not conform with the spec requirements (RFC3339). Property:",
+      "checkRelatedResourcesIntegrity": "Related resource integrity verification failed. Resource:"
     },
     "date": {
       "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"],
@@ -184,7 +187,9 @@
       "validateDateFormatLabel": "Vérification du format des dates",
       "validateDateFormatLabelPending": "Vérification du format des dates",
       "verifyIssuerProfileLabel":  "Vérification du profil de l'émetteur",
-      "verifyIssuerProfileLabelPending": "Vérification du profil de l'émetteur"
+      "verifyIssuerProfileLabelPending": "Vérification du profil de l'émetteur",
+      "checkRelatedResourcesIntegrityLabel": "Vérifier l'intégrité des ressources liées",
+      "checkRelatedResourcesIntegrityLabelPending": "Vérification de l'intégrité des ressources liées"
     },
     "revocation": {
       "preReason": "Raison :",
@@ -248,7 +253,8 @@
       "parseIssuerKeys": "Impossible de lire le JSON d'identification de l'émetteur",
       "checkImagesIntegrity": "La vérification des images a prouvé que le contenu a été modifié après l'émission.",
       "ensureValidityPeriodStarted": "Ce certificat n'est pas encore valide.",
-      "validateDateFormat": "Le format de date spécifié n'est pas conforme aux exigences de la spécification (RFC3339). Propriété :"
+      "validateDateFormat": "Le format de date spécifié n'est pas conforme aux exigences de la spécification (RFC3339). Propriété :",
+      "checkRelatedResourcesIntegrity": "La vérification de l'intégrité de la ressource liée a échoué. Ressource :"
     },
     "date": {
       "months": ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aout", "Sept", "Oct", "Nov", "Déc"],
@@ -312,7 +318,9 @@
       "validateDateFormatLabel": "Verificar formato de fecha",
       "validateDateFormatLabelPending": "Verificando formato de fecha",
       "verifyIssuerProfileLabel":  "Verificar perfil del emisor",
-      "verifyIssuerProfileLabelPending": "Verificando perfil del emisor"
+      "verifyIssuerProfileLabelPending": "Verificando perfil del emisor",
+      "checkRelatedResourcesIntegrityLabel": "Verificar integridad de los recursos relacionados",
+      "checkRelatedResourcesIntegrityLabelPending": "Verificando integridad de los recursos relacionados"
     },
     "revocation": {
       "preReason": "Motivo:",
@@ -376,7 +384,8 @@
       "parseIssuerKeys": "No se ha podido analizar el JSON de la información de identificación del emisor",
       "checkImagesIntegrity": "La verificación de la integridad de los imagens provó alteración del contenido después de la emisión.",
       "ensureValidityPeriodStarted": "Este certificado aún no está valido.",
-      "validateDateFormat": "El formato de fecha especificado no cumple con los requisitos de la especificación (RFC3339). Propiedad:"
+      "validateDateFormat": "El formato de fecha especificado no cumple con los requisitos de la especificación (RFC3339). Propiedad:",
+      "checkRelatedResourcesIntegrity": "La verificación de la integridad del recurso relacionado falló. Recurso:"
     },
     "date": {
       "months": ["enero", "feb", "marzo", "abr", "mayo", "jun", "jul", "agosto", "set", "oct", "nov", "dic"],
@@ -440,7 +449,9 @@
       "validateDateFormatLabel": "Validate date format",
       "validateDateFormatLabelPending": "Validating date format",
       "verifyIssuerProfileLabel":  "Verify issuer profile",
-      "verifyIssuerProfileLabelPending": "Verifying issuer profile"
+      "verifyIssuerProfileLabelPending": "Verifying issuer profile",
+      "checkRelatedResourcesIntegrityLabel": "Ivverifika l-integrità tar-riżorsi relatati",
+      "checkRelatedResourcesIntegrityLabelPending": "L-integrità tar-riżorsi relatati qed tiġi vverifikata"
     },
     "revocation": {
       "preReason": "Raġuni mogħtija:",
@@ -504,7 +515,8 @@
       "parseIssuerKeys": "Ma jistax jiġi estratt JSON mid-data tal-identifikazzjoni tal-emittent",
       "checkImagesIntegrity": "Image integrity verification proved that the content was modified after issuance.",
       "ensureValidityPeriodStarted": "This certificate is not yet valid.",
-      "validateDateFormat": "The date format specified does not conform with the spec requirements (RFC3339). Property:"
+      "validateDateFormat": "The date format specified does not conform with the spec requirements (RFC3339). Property:",
+      "checkRelatedResourcesIntegrity": "Il-verifika tal-integrità tar-riżorsa relatata falliet. Riżorsa:"
     },
     "date": {
       "months": ["Jannar", "Frar", "Marzu", "April", "Mejju", "Ġunju", "Lulju", "Awwissu", "Settembru", "Ottubru", "Novembru", "Diċembru"],
@@ -568,7 +580,9 @@
       "validateDateFormatLabel": "Verificare il formato della data",
       "validateDateFormatLabelPending": "Verifica del formato della data",
       "verifyIssuerProfileLabel":  "Verificare il profilo dell'emittente",
-      "verifyIssuerProfileLabelPending": "Verifica del profilo dell'emittente"
+      "verifyIssuerProfileLabelPending": "Verifica del profilo dell'emittente",
+      "checkRelatedResourcesIntegrityLabel": "Verificare l'integrità delle risorse correlate",
+      "checkRelatedResourcesIntegrityLabelPending": "Verifica dell'integrità delle risorse correlate"
     },
     "revocation": {
       "preReason": "Motivo indicato:",
@@ -632,7 +646,8 @@
       "parseIssuerKeys": "Impossibile analizzare JSON dai dati di identificazione dell'emittente.",
       "checkImagesIntegrity": "Image integrity verification proved that the content was modified after issuance.",
       "ensureValidityPeriodStarted": "This certificate is not yet valid.",
-      "validateDateFormat": "The date format specified does not conform with the spec requirements (RFC3339). Property:"
+      "validateDateFormat": "The date format specified does not conform with the spec requirements (RFC3339). Property:",
+      "checkRelatedResourcesIntegrity": "La verifica dell'integrità della risorsa correlata non è riuscita. Risorsa:"
     },
     "date": {
       "months": ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"],
@@ -696,7 +711,9 @@
       "validateDateFormatLabel": "Validate date format",
       "validateDateFormatLabelPending": "Validating date format",
       "verifyIssuerProfileLabel":  "Verify issuer profile",
-      "verifyIssuerProfileLabelPending": "Verifying issuer profile"
+      "verifyIssuerProfileLabelPending": "Verifying issuer profile",
+      "checkRelatedResourcesIntegrityLabel": "関連リソースの保全性の確認",
+      "checkRelatedResourcesIntegrityLabelPending": "関連リソースの保全性を確認"
     },
     "revocation": {
       "preReason": "理由：",
@@ -760,7 +777,8 @@
       "parseIssuerKeys": "発行者識別データからJSONの解析ができません",
       "checkImagesIntegrity": "データが発行後に変更されたことが画像保全性の検証によって証明されました。",
       "ensureValidityPeriodStarted": "This certificate is not yet valid.",
-      "validateDateFormat": "The date format specified does not conform with the spec requirements (RFC3339). Property:"
+      "validateDateFormat": "The date format specified does not conform with the spec requirements (RFC3339). Property:",
+      "checkRelatedResourcesIntegrity": "関連リソースの保全性の検証に失敗しました。リソース:"
     },
     "date": {
       "months": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],

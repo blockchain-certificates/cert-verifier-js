@@ -78,6 +78,24 @@ describe('domain certificates get verification map use case test suite', functio
       });
     });
 
+    describe('and the certificate has related resources with digests', function () {
+      it('should add the checkRelatedResourcesIntegrity step', function () {
+        const result: IVerificationMapItem[] = domain.verifier
+          .getVerificationMap({ hasRelatedResourceDigests: true }).verificationMap;
+        const step = result
+          .find(step => step.code === VerificationSteps.formatValidation).subSteps
+          .find(subStep => subStep.code === SUB_STEPS.checkRelatedResourcesIntegrity);
+
+        expect(step).toEqual({
+          code: SUB_STEPS.checkRelatedResourcesIntegrity,
+          label: defaultLanguageSet.subSteps.checkRelatedResourcesIntegrityLabel,
+          labelPending: defaultLanguageSet.subSteps.checkRelatedResourcesIntegrityLabelPending,
+          parentStep: VerificationSteps.formatValidation,
+          status: VERIFICATION_STATUSES.DEFAULT
+        });
+      });
+    });
+
     describe('and the certificate has a credentialSchema property', function () {
       it('should add the checkCredentialSchemaConformity step', function () {
         const result: IVerificationMapItem[] = domain.verifier

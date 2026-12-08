@@ -11,7 +11,7 @@
   "node": "dist/verifier-node/index.js",
   "typings": "dist/index.d.ts",
   "scripts": {
-    "dts:bundle": "dts-bundle-generator -o ./dist/index.d.ts --project tsconfig.json --no-banner src/index.ts",
+    "dts:bundle": "dts-bundle-generator -o ./dist/index.d.ts --project tsconfig.json --no-banner --export-referenced-types src/index.ts",
     "test": "vitest run",
     "test:build": "npm run test:manual:node:server& npm run test:build:esm && npm run test:build:cjs && npm run test:build:node && npm run test:build:iife && kill -9 $(lsof -t -i:4000)",
     "test:build:node": "vitest run --dir test/build -c test/build/vitest.config.build.node.ts --silent",
